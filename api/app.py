@@ -13,35 +13,41 @@ from src.feature_engineering import MODEL_FEATURE_COLUMNS, build_engineered_feat
 from src.models.persistence import load_model
 from src.models.training import positive_class_proba
 
+_REPO_ROOT = Path(__file__).resolve().parent.parent
 
-def _resolve_model_path() -> Path:
-    raw = os.environ.get("CREDIT_MODEL_PATH", "artifacts/model.joblib")
-    p = Path(raw)
-    return p if p.is_absolute() else (Path.cwd() / p).resolve()
+
+def _model_joblib_path() -> Path:
+    raw = os.environ.get("CREDIT_MODEL_PATH")
+    if raw:
+        p = Path(raw)
+        return p.resolve() if p.is_absolute() else (_REPO_ROOT / p).resolve()
+    return (_REPO_ROOT / "artifacts" / "model.joblib").resolve()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    path = _resolve_model_path()
+    path = _model_joblib_path()
+    app.state.model_path = path.as_posix()
     if path.is_file():
         app.state.model = load_model(path)
-        app.state.model_path = path.as_posix()
     else:
         app.state.model = None
-        app.state.model_path = None
     yield
 
 
-app = FastAPI(
-    title="Credit scoring",
-    lifespan=lifespan,
-)
+app = FastAPI(title="Credit scoring", lifespan=lifespan)
 
 
 @app.get("/")
 def health(request: Request) -> dict[str, Any]:
     loaded = getattr(request.app.state, "model", None) is not None
-    return {"status": "ok", "model_loaded": loaded}
+    p = getattr(request.app.state, "model_path", None)
+    return {
+        "status": "ok",
+        "model_loaded": loaded,
+        "model_path": p,
+        "model_file_exists": Path(p).is_file() if p else False,
+    }
 
 
 @app.post("/predict", response_model=PredictResponse)
@@ -50,7 +56,7 @@ def predict(request: Request, data: list[Applicant]) -> PredictResponse:
     if model is None:
         raise HTTPException(
             status_code=503,
-            detail="Model not loaded. Train the pipeline first or set CREDIT_MODEL_PATH to a valid joblib file.",
+            detail="No model at artifacts/model.joblib — run `python main.py` first (or set CREDIT_MODEL_PATH).",
         )
     if not data:
         return PredictResponse(predictions=[])
