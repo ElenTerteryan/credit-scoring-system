@@ -3,9 +3,9 @@
 End-to-end machine learning pipeline for predicting **credit default risk**.
 
 The project takes raw applicant data, applies preprocessing and feature engineering,
-trains multiple models using a **time-ordered split**, selects the best one, and
+trains multiple models using a **time-ordered split (by sorting on `unique_applicant_id`, assuming it reflects temporal order) **, selects the best one, and
 produces both **model artifacts** and a **training report**.  
-A lightweight **FastAPI service** can be used to serve predictions over HTTP.  
+A lightweight **FastAPI service** is used to serve predictions over HTTP.  
 The entire pipeline and API are **Dockerized**, enabling easy setup and consistent execution across environments.
 
 ---
@@ -33,10 +33,12 @@ The pipeline performs:
 | `src/feature_engineering/` | Engineered features |
 | `src/models/` | Training, evaluation, estimators, persistence |
 | `api/` | FastAPI app |
-| `data/` | Input and generated datasets |
-| `artifacts/` | Saved models |
-| `reports/` | Training reports |
-| `Dockerfile`, `compose.yml` | Container setup |
+| `data/` | Raw, preprocessed, and feature-engineered data |
+| `artifacts/` | Saved models and metadata |
+| `reports/` | Data analysis summaries and training reports |
+| `docs/api/` | API usage examples and request/response screenshots |
+| `notebooks/` | Exploratory data analysis (EDA) notebooks |
+| `Dockerfile`, `compose.yml` | Containerized setup |
 
 ---
 
@@ -44,10 +46,21 @@ The pipeline performs:
 
 ### Setup environment
 
+#### Using Rye 
 ```bash
 rye sync
 ```
+#### Using venv + pip
 
+python -m venv .venv
+
+# Windows
+.venv\Scripts\activate
+
+# macOS/Linux
+source .venv/bin/activate
+
+pip install -r requirements.txt
 ---
 
 ### Run training
@@ -71,16 +84,16 @@ python main.py
 ---
 
 ### Run API
-### Local development
+
+#### Local development
 
 ```bash
 uvicorn api.app:app --reload
 ```
 
-Then open:
+Then call:
 
-- http://localhost:8000 → health check  
-- `POST /predict` → get probabilities  
+- `POST /predict` → body `{"applicant": { ...fields }}` → `{"probability": ...}`  
 
 ---
 
@@ -160,7 +173,7 @@ Best model is selected using **validation ROC-AUC**.
 
 ## Notes
 
-- Data is split using **time order**
+- Data is split using **time order assuming id reflects temporal order**
 - Debt values are converted to **positive magnitudes**
 - API loads model from `artifacts/model.joblib`
 - Defaults are defined in `main.py` and `src/pipeline.py`
