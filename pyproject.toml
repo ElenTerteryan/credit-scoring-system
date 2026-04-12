@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "credit-scoring-system"
+version = "0.1.0"
+description = "Credit scoring system"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "jinja2",
+    "python-dateutil",
+    "scikit-learn",
+    "joblib",
+    "xgboost",
+    "lightgbm",
+    "fastapi",
+    "uvicorn[standard]",
+    "mypy",
+    "pydantic",
+    "typing_extensions",
+]
+
+[tool.rye]
+managed = true
+virtual = true
+dev-dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]
+
+# https://docs.astral.sh/ruff/rules/
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "A002",
+    "A005",
+    "B008",
+    "COM812",
+    "D",
+    "E501",
+    "EM101",
+    "FAST002",
+    "INP001",
+    "NPY003",
+    "S101",
+    "TRY003",
+]
+
+[tool.ruff.lint.isort]
+lines-after-imports = 2

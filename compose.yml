@@ -1,0 +1,14 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: credit-scoring-system:latest
+    working_dir: /app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - ./reports:/app/reports
+    command: ["uvicorn", "api.app:app", "--host", "0.0.0.0", "--port", "8000"]
