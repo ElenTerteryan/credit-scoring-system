@@ -119,7 +119,7 @@ Values below are taken from `artifacts/metadata.json` after the pipeline executi
 | soft_voting_ensemble | 0.396 |
 | xgboost | 0.276 |
 
-### 6.4 Final metrics (refitted model)
+### Final metrics (refitted model)
 
 | Split | ROC-AUC | PR-AUC | Brier | KS | Recall @ 0.5 |
 |-------|---------|--------|-------|-----|---------------|
@@ -166,7 +166,7 @@ Values below are taken from `artifacts/metadata.json` after the pipeline executi
 ## Reproducibility and operations
 
 - **Random seed:** `random_state=42` in `run_pipeline` / training (where library supports it).
-- **Entry points:** `python main.py`; Docker: `docker compose run --rm app python main.py`; local train+API scripts: `runstr.sh`, `runstr.ps1` (see repository README).
+- **Entry points:** `python main.py`; Docker: `docker compose run --rm app python main.py`.
 - **Dependencies:** Declared in `pyproject.toml`; use `pip install -e .` or your environment manager (`rye sync` if using Rye).
 
 ---
